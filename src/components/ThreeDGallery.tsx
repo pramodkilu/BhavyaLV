@@ -1083,10 +1083,10 @@ export function renderStepReferenceImage(
       scene.remove(obj);
       disposeObject(obj);
 
-      const frameUrl = renderer.domElement.toDataURL("image/jpeg", 0.92);
-      const img = new Image();
-      img.src = frameUrl;
-      c2d.drawImage(img, cx, cy, CELL, CELL);
+      // Draw canvas-to-canvas — synchronous, no Image() decode needed.
+      // preserveDrawingBuffer:true keeps the framebuffer readable after render.
+      // No alpha:true on refRenderer means no black-pixel compositing issue.
+      c2d.drawImage(renderer.domElement, cx, cy, CELL, CELL);
       renderedCount++;
     } else {
       // Unmapped component — orange placeholder with code
