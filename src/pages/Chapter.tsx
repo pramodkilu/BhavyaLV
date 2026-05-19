@@ -25,6 +25,11 @@ import {
   saveCheckRecord, getCheckHistory, gradeLabelFromChapterId, computeAttemptNumber,
 } from "@/hooks/useCheckHistory";
 
+function parsePiece(p: string) {
+  const m = p.match(/^(.+?)\s*[xX×](\d+)$/);
+  return m ? { code: m[1].trim(), qty: parseInt(m[2]) } : { code: p.trim(), qty: 1 };
+}
+
 const Chapter = () => {
   const { id } = useParams();
   const chapterIdNum = Number(id) || 1;
@@ -171,20 +176,12 @@ const Chapter = () => {
         }));
 
   // ── Component Check — parsed pieces for selected checkStep ─────────────────
-  // parsePiece is defined here so it can be reused by both proceduralReference
-  // and the component check flow without duplication.
-  const parsePiece = (p: string) => {
-    const m = p.match(/^(.+?)\s*[xX×](\d+)$/);
-    return m ? { code: m[1].trim(), qty: parseInt(m[2]) } : { code: p.trim(), qty: 1 };
-  };
-
   const ccStepData = useMemo(() =>
     steps.find(s => s.number === checkStep) ?? steps[0],
   [checkStep, steps]);
 
   const ccStepComps = useMemo(() =>
     (ccStepData?.pieces ?? []).map(parsePiece).filter(c => c.code.length > 0),
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   [ccStepData]);
 
   // Per-step reference image for Component Check — each component gets its own card
@@ -215,8 +212,17 @@ const Chapter = () => {
         },
       });
       if (error) throw error;
-      const r = data as { status: string; confidence: number; found: string[]; missing: string[]; feedback: string; tip: string };
-      if ((r as any)?.error) throw new Error((r as any).error);
+      const raw = data as { status?: string; confidence?: number; found?: string[] | null; missing?: string[] | null; feedback?: string; tip?: string };
+      if ((raw as any)?.error) throw new Error((raw as any).error);
+      // Sanitize: Gemini may return null for found/missing when nothing detected
+      const r = {
+        status:     raw.status     ?? "needs_review",
+        confidence: raw.confidence ?? 0,
+        found:      Array.isArray(raw.found)   ? raw.found   : [],
+        missing:    Array.isArray(raw.missing) ? raw.missing : [],
+        feedback:   raw.feedback   ?? "",
+        tip:        raw.tip        ?? "",
+      };
       setCcResult(r);
       setCcPhase("result");
       // Save to history
