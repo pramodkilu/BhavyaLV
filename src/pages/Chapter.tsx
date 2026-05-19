@@ -30,6 +30,24 @@ function parsePiece(p: string) {
   return m ? { code: m[1].trim(), qty: parseInt(m[2]) } : { code: p.trim(), qty: 1 };
 }
 
+// ── Level 1 Component Check — status badge config ─────────────────────────────
+type CcStatus =
+  | "not_started"
+  | "photo_captured"
+  | "checking"
+  | "passed"
+  | "missing_components"
+  | "needs_clearer_photo";
+
+const CC_STATUS: Record<CcStatus, { label: string; color: string; dot: string }> = {
+  not_started:          { label: "Not Started",                 color: "bg-gray-100 text-gray-500 border-gray-200",   dot: "bg-gray-400" },
+  photo_captured:       { label: "Photo Captured",              color: "bg-blue-100 text-blue-700 border-blue-200",   dot: "bg-blue-500" },
+  checking:             { label: "Checking Components…",        color: "bg-amber-100 text-amber-700 border-amber-200", dot: "bg-amber-400 animate-pulse" },
+  passed:               { label: "Passed — Continue to Build",  color: "bg-green-100 text-green-700 border-green-200", dot: "bg-green-500" },
+  missing_components:   { label: "Missing Components",          color: "bg-red-100 text-red-600 border-red-200",      dot: "bg-red-500" },
+  needs_clearer_photo:  { label: "Needs Clearer Photo",         color: "bg-amber-100 text-amber-700 border-amber-200", dot: "bg-amber-500" },
+};
+
 const Chapter = () => {
   const { id } = useParams();
   const chapterIdNum = Number(id) || 1;
@@ -58,6 +76,7 @@ const Chapter = () => {
     found: string[]; missing: string[];
     feedback: string; tip: string;
   } | null>(null);
+  const [showCcDebug, setShowCcDebug] = useState(false);
   const ccVideoRef  = useRef<HTMLVideoElement>(null);
   const ccCanvasRef = useRef<HTMLCanvasElement>(null);
   const ccStreamRef = useRef<MediaStream | null>(null);
@@ -193,6 +212,18 @@ const Chapter = () => {
     );
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ccStepComps, checkStep, lang]);
+
+  // ── Derived status — drives the badge and controls visibility ────────────────
+  const ccStatus: CcStatus = (() => {
+    if (ccLoading) return "checking";
+    if (ccPhase === "result" && ccResult) {
+      if (ccResult.status === "correct")      return "passed";
+      if (ccResult.status === "needs_review") return "needs_clearer_photo";
+      return "missing_components";
+    }
+    if (ccSnapshot) return "photo_captured";
+    return "not_started";
+  })();
 
   // Component Check verify — sends mode:"component_check" to edge function
   const ccVerify = useCallback(async () => {
@@ -595,6 +626,18 @@ const Chapter = () => {
                   <span className="text-[10px] font-bold text-orange-500 uppercase tracking-wider">
                     {lang === "sv" ? "Nivå 1" : "Level 1"}
                   </span>
+                  {/* ── Status badge ── */}
+                  <div className={`ml-auto flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${CC_STATUS[ccStatus].color}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${CC_STATUS[ccStatus].dot}`} />
+                    {CC_STATUS[ccStatus].label}
+                  </div>
+                  {/* Debug toggle */}
+                  <button
+                    onClick={() => setShowCcDebug(v => !v)}
+                    title="Toggle debug checklist"
+                    className={`ml-1 w-6 h-6 rounded-full text-[10px] font-bold border transition-colors ${showCcDebug ? "bg-gray-800 text-green-400 border-gray-700" : "border-gray-300 text-gray-400 hover:border-gray-500"}`}>
+                    ⚙
+                  </button>
                 </div>
                 <CardTitle className="text-base text-orange-800 dark:text-orange-300">
                   {lang === "sv" ? "Komponentkontroll" : "Component Check"}
@@ -607,6 +650,35 @@ const Chapter = () => {
               </CardHeader>
 
               <CardContent className="space-y-4 pb-5">
+                {/* ── Debug / test checklist ── */}
+                {showCcDebug && (
+                  <div className="bg-gray-900 rounded-xl p-3 font-mono text-[10px] space-y-0.5 border border-gray-700">
+                    <p className="text-gray-400 mb-1.5 text-[9px] uppercase tracking-widest">// Component Check Debug</p>
+                    {[
+                      ["selectedStep",          `${checkStep}`],
+                      ["expectedPieces",        ccStepComps.length > 0 ? ccStepComps.map(c => `${c.code}×${c.qty}`).join(", ") : "(none — no step data)"],
+                      ["capturedImage",         ccSnapshot ? `✓ (${Math.round(ccSnapshot.length / 1024)}kb JPEG)` : "✗ missing"],
+                      ["referenceImage",        ccRefImage ? `✓ (${Math.round(ccRefImage.length / 1024)}kb procedural 3D)` : "✗ missing"],
+                      ["mode",                  `"component_check"`],
+                      ["validationLevel",       `"component_check"`],
+                      ["ccStatus",              ccStatus],
+                      ["geminiStatus",          ccResult ? `"${ccResult.status}" (${Math.round((ccResult.confidence ?? 0) * 100)}%)` : ccLoading ? "loading…" : "not run"],
+                      ["found",                 ccResult ? `[${ccResult.found.join(", ")}]` : "—"],
+                      ["missing",               ccResult ? `[${ccResult.missing.join(", ")}]` : "—"],
+                      ["canVerify",             (!ccSnapshot || !ccStepComps.length) ? "✗ false" : "✓ true"],
+                    ].map(([k, v]) => (
+                      <p key={k}>
+                        <span className="text-gray-500">{k}:</span>{" "}
+                        <span className={
+                          String(v).startsWith("✓") ? "text-green-400" :
+                          String(v).startsWith("✗") ? "text-red-400" :
+                          String(v).startsWith("loading") ? "text-amber-400" :
+                          "text-cyan-300"
+                        }>{v}</span>
+                      </p>
+                    ))}
+                  </div>
+                )}
                 {/* Step selector */}
                 {steps.length > 1 && (
                   <div>
