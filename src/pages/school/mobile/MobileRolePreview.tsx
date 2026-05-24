@@ -11,6 +11,7 @@ export default function MobileRolePreview() {
   const [searchParams] = useSearchParams();
   const activeFlow = getMobileFlow(flow);
   const activeTab = searchParams.get("tab") ?? "home";
+  const isEventFlow = activeFlow.key === "event";
 
   return (
     <SchoolShell title={activeFlow.title} description={activeFlow.description}>
@@ -47,8 +48,9 @@ export default function MobileRolePreview() {
                 This side is now functional
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Use the phone tabs, buttons, payment rows, message action, attendance actions, and robotics checklist.
-                It reads from the existing school data hooks and falls back to preview data if Supabase tables are empty.
+                {isEventFlow
+                  ? "Use the phone tabs, scan action, guest list, admin queue, and connector map. It is seeded from the RhythmBlaze ticket export structure and keeps the live check-in state inside the preview."
+                  : "Use the phone tabs, buttons, payment rows, message action, attendance actions, and robotics checklist. It reads from the existing school data hooks and falls back to preview data if Supabase tables are empty."}
               </p>
             </div>
             <MobileFlowSection flow={activeFlow} compact />

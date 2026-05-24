@@ -2,18 +2,20 @@ import {
   Award,
   Banknote,
   Bell,
+  BarChart3,
   Bot,
   CalendarDays,
   CheckCircle2,
   Home,
   LucideIcon,
   MessageSquareText,
+  QrCode,
   ShieldCheck,
   Trophy,
   UserRound,
 } from "lucide-react";
 
-export type MobileFlowKey = "parent" | "student" | "staff" | "robotics";
+export type MobileFlowKey = "parent" | "student" | "staff" | "robotics" | "event";
 
 export type MobileMetric = {
   label: string;
@@ -77,6 +79,13 @@ const staffActions: MobileAction[] = [
   { label: "Admin", icon: ShieldCheck, tab: "admin" },
 ];
 
+const eventActions: MobileAction[] = [
+  { label: "Scan", icon: QrCode, tab: "scan" },
+  { label: "Guests", icon: CheckCircle2, tab: "guests" },
+  { label: "Admin", icon: BarChart3, tab: "admin" },
+  { label: "Sync", icon: ShieldCheck, tab: "sync" },
+];
+
 const roboticsActions: MobileAction[] = [
   { label: "Story", icon: Home, tab: "story" },
   { label: "Build", icon: Bot, tab: "build" },
@@ -85,6 +94,54 @@ const roboticsActions: MobileAction[] = [
 ];
 
 export const mobileFlows: MobileFlowSpec[] = [
+  {
+    key: "event",
+    title: "Event Check-in App",
+    description: "Live mobile ticket scanning, paid guest lookup, admin controls, super-admin imports, and event website connector mapping.",
+    route: "/school/mobile/event",
+    screens: [
+      {
+        id: "event-scan",
+        title: "Door Scan",
+        eyebrow: "RhythmBlaze",
+        greeting: "Live door check-in",
+        primaryLabel: "Imported tickets",
+        primaryValue: "101 paid",
+        progress: 18,
+        accent: "from-emerald-600 to-cyan-600",
+        metrics: [
+          { label: "Orders", value: "55" },
+          { label: "Revenue", value: "7.65k" },
+          { label: "Status", value: "Paid" },
+        ],
+        items: [
+          { title: "Scan QR ticket", meta: "Camera or manual ref", status: "Ready", tone: "green" },
+          { title: "Duplicate guard", meta: "Blocks repeat entry", status: "On", tone: "blue" },
+        ],
+        actions: eventActions,
+      },
+      {
+        id: "event-admin",
+        title: "Admin",
+        eyebrow: "Admin / Super admin",
+        greeting: "Door control room",
+        primaryLabel: "Source file",
+        primaryValue: "Excel import",
+        progress: 82,
+        accent: "from-slate-900 to-emerald-700",
+        metrics: [
+          { label: "Staff", value: "Scan" },
+          { label: "Admin", value: "Edit" },
+          { label: "Super", value: "Sync" },
+        ],
+        items: [
+          { title: "Eventbrite", meta: "QR scan workflow", status: "Mapped", tone: "green" },
+          { title: "Ticket Tailor", meta: "Check-in app pattern", status: "Ready", tone: "blue" },
+        ],
+        actions: eventActions,
+      },
+    ],
+  },
   {
     key: "parent",
     title: "Parent App",
@@ -401,4 +458,4 @@ export const mobileFlows: MobileFlowSpec[] = [
 ];
 
 export const getMobileFlow = (key?: string) =>
-  mobileFlows.find((flow) => flow.key === key) ?? mobileFlows[0];
+  mobileFlows.find((flow) => flow.key === key) ?? mobileFlows.find((flow) => flow.key === "parent") ?? mobileFlows[0];

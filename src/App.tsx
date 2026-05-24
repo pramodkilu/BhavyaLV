@@ -33,6 +33,7 @@ const DashboardRolePage = lazy(() => import("./pages/school/DashboardRolePage"))
 const Students = lazy(() => import("./pages/school/Students"));
 const ProgramsBatches = lazy(() => import("./pages/school/ProgramsBatches"));
 const EnrollmentsSessions = lazy(() => import("./pages/school/EnrollmentsSessions"));
+const EventCheckInWeb = lazy(() => import("./pages/school/EventCheckInWeb"));
 const Attendance = lazy(() => import("./pages/school/modules/Attendance"));
 const Payments = lazy(() => import("./pages/school/modules/Payments"));
 const Courses = lazy(() => import("./pages/school/modules/Courses"));
@@ -77,6 +78,7 @@ const App = () => (
                 <Route path="/school/students" element={<Students />} />
                 <Route path="/school/programs" element={<ProgramsBatches />} />
                 <Route path="/school/enrollments" element={<EnrollmentsSessions />} />
+                <Route path="/school/event-checkin" element={<EventCheckInWeb />} />
                 <Route path="/school/modules/attendance" element={<Attendance />} />
                 <Route path="/school/modules/payments" element={<Payments />} />
                 <Route path="/school/modules/courses" element={<Courses />} />

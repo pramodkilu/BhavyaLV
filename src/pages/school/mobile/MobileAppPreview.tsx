@@ -9,7 +9,7 @@ export default function MobileAppPreview() {
   return (
     <SchoolShell
       title="Mobile / PWA App"
-      description="Role-based mobile screens for parents, students, staff, and robotics AI learning. Built as responsive React pages so the same platform can ship as mobile web or PWA."
+      description="Role-based mobile screens for live event check-in, parents, students, staff, and robotics AI learning. Built as responsive React pages so the same platform can ship as mobile web or PWA."
     >
       <div className="space-y-8">
         <section className="overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-sm shadow-slate-200/70">
@@ -22,8 +22,8 @@ export default function MobileAppPreview() {
                 Mobile-first school experience for every role
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-                Parents get payments, attendance, and messages. Students get courses, progress, badges, and challenges.
-                Staff get daily operations. Robotics uses a story-to-build-to-AI-check learning flow.
+                Event teams get scan-based check-in, paid guest lookup, admin controls, and website sync mapping.
+                Parents, students, staff, and robotics learning keep their existing role-based flows.
               </p>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {mobileFlows.map((flow) => (
@@ -55,7 +55,7 @@ export default function MobileAppPreview() {
                 ))}
               </div>
               <Button asChild className="mt-4 w-full rounded-full bg-slate-950 font-semibold hover:bg-slate-800">
-                <Link to="/school/mobile/parent">Preview parent app</Link>
+                <Link to="/school/mobile/event">Preview event check-in</Link>
               </Button>
             </div>
           </div>
